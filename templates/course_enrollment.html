@@ -1,0 +1,665 @@
+{% extends "base.html" %}
+
+
+
+{% block title %}
+    Course Enrollment
+{% endblock %}
+
+{% block header %}
+    <link rel="stylesheet" href="/static/css/course_enrollment.css">
+    <script>
+        var courses_for_degree_json = '{{ courses_for_degree_json|safe }}'
+        var student_courses_json='{{ student_courses_json|safe }}';
+        var degrees_json='{{ degrees_json|safe }}';
+        var logged_student_id = {{ student_id|default:"null" }};
+        var logged_student_degree_id = {{ student_degree|default:"null" }};
+        console.log("logged_student_id",logged_student_id)
+
+
+        function CoursesTable(course_list,student_courses,student_id){
+            levels_json={}
+            Object.values(student_courses).forEach((course_json)=>{
+                if(student_courses[course_json.course_id].grade){//if student has grade
+                    if(student_courses[course_json.course_id].grade !=="F"){//if student has passed course
+                        let course_level=course_list[course_json.course_id].course_level
+                        if(!(course_level in levels_json)){
+                            levels_json[course_level]=1
+                        }
+                        else{
+                            levels_json[course_level]=levels_json[course_level]+1
+                        }
+                    }
+                }
+            })
+            
+            //found in what level student is
+            let student_level="Level 4"
+            let student_level_index=0
+            let student_level_list=["Level 4","Level 5","Level 6"]
+            Object.entries(levels_json).forEach(([key,value])=>{
+                console.log(`key:${key}, value:${value}`)
+                if(value>=4 && student_level<=key){
+                    student_level_index++
+                    student_level=student_level_list[student_level_index]
+                }
+            })
+            console.log("student_level",student_level)
+            const now = new Date()
+            const day = now.getDate()
+            const month = now.getMonth() + 1
+            let to_enroll={}
+            let passed={}
+            let failed={}
+            let other={}
+            function correct_semester(course){
+                
+                if(month>=10 && month<=12){//spring
+                    if(course.spring_semester==="no"){
+                        return false
+                    }
+                }
+                else if(month===1 && day<15){//spring
+                    if(course.spring_semester==="no"){
+                        return false
+                    }
+                }
+                else if(month===9 && day>=11){//spring
+                    if(course.spring_semester==="no"){
+                        return false
+                    }
+                }
+                else if(month===1 && day>=15){//summer_term or summer_1
+                    if(course.summer_term==="no" && course.summer_1==="no"){
+                        return false
+                    }
+                    
+                }
+                else if(month>1 && month<5){//summer_term or summer_1
+                    if(course.summer_term==="no" && course.summer_1==="no"){
+                        return false
+                    }
+                    
+                }
+                else if(month===5 && day<20){//summer_term or summer_1
+                    if(course.summer_term==="no" && course.summer_1==="no"){
+                        return false
+                    }
+                    
+                }
+                else if(month===5 && day>=20){//summer_2
+                    if(course.summer_2==="no"){
+                        return false
+                    }
+                }
+                else if(month===6){//summer_2
+                    if(course.summer_1==="no"){
+                        return false
+                    }
+                }
+                else{//fall
+                    if(course.fall_semester==="no"){
+                        return false
+                    }
+                }
+                return true
+                
+            }
+            
+            Object.values(course_list).forEach(course => {
+                let already_enrolled=false
+                
+                let cor_sem=correct_semester(course)
+                if(!already_enrolled){//student has not already enrolled the course 
+                    if(course.course_id in student_courses){//student has already enrolled the course
+                        if(student_courses[course.course_id].grade){//if student has grade
+                            if(student_courses[course.course_id].grade ==="F"){//if student not passed course
+                                
+                                if(cor_sem){
+                                    failed[course.course_id]=JSON.parse(JSON.stringify(course))
+                                    failed[course.course_id]["grade"]="F"
+                                }
+                                else{
+                                    other[course.course_id]=JSON.parse(JSON.stringify(course))
+                                    other[course.course_id]["grade"]="F"
+                                }
+                                already_enrolled=true
+                            }
+                            else{//if student has already passed course
+                                passed[course.course_id]=JSON.parse(JSON.stringify(course))
+                                passed[course.course_id]["grade"]=student_courses[course.course_id].grade
+                                already_enrolled=true
+                            }
+                        }
+                        else{//if student has already enroll the course and not have grade
+                            to_enroll[course.course_id]=JSON.parse(JSON.stringify(course))
+                            to_enroll[course.course_id].enrolled=true
+                            already_enrolled=true
+                        }
+
+                    }
+                }
+                if(!already_enrolled){
+                    if(!cor_sem){//if the course is not in the correct semester
+                        other[course.course_id]=JSON.parse(JSON.stringify(course))
+                        already_enrolled=true
+                    }
+                }
+                if(!already_enrolled){//student has not already enrolled the course and its in correct semester
+                    if(student_level>=course.course_level || course.course_level==="-"){//if the course has same or lower level as student
+                        if(Object.keys(course.prerequisites).length===0){//if course has not prerequisite courses
+                            to_enroll[course.course_id]=JSON.parse(JSON.stringify(course))
+                        }
+                        else{//if course has prerequisite courses
+                            let pass_all_pre=true
+                            Object.keys(course.prerequisites).forEach((key)=>{
+                                if(key in student_courses){//if student has already enroll prerequisite course
+                                    if(student_courses[key].grade){//if student has grade for prerequisite course
+                                        if(student_courses[key].grade==="F"){//if student has not passed the prerequisite course
+                                            pass_all_pre=false
+                                        }
+
+                                    }else{//if student has not grade for prerequisite course
+                                        pass_all_pre=false
+                                    }
+                                }
+                                else{//if student has not already enroll prerequisite course
+                                    pass_all_pre=false
+                                }
+                            })
+                            if(pass_all_pre){//if student has passed all prerequisite courses
+                                to_enroll[course.course_id]=JSON.parse(JSON.stringify(course))
+                            }else{//if student has not passed all prerequisite courses
+                                other[course.course_id]=JSON.parse(JSON.stringify(course))
+                            }
+                        }
+                    }else{
+                        other[course.course_id]=JSON.parse(JSON.stringify(course))
+                    }
+                    
+                }
+                
+
+                
+
+            })
+            //*******************Sorting by level*************************
+            passed = Object.fromEntries(
+                Object.entries(passed).sort(([, a], [, b]) => a.course_level.localeCompare(b.course_level))
+            );
+            failed = Object.fromEntries(
+                Object.entries(failed).sort(([, a], [, b]) => a.course_level.localeCompare(b.course_level))
+            );
+            to_enroll = Object.fromEntries(
+                Object.entries(to_enroll).sort(([, a], [, b]) => a.course_level.localeCompare(b.course_level))
+            );
+            other = Object.fromEntries(
+                Object.entries(other).sort(([, a], [, b]) => a.course_level.localeCompare(b.course_level))
+            );
+            //************************************************************
+            console.log("passed",passed,Object.keys(passed).length)
+            console.log("failed",failed,Object.keys(failed).length)
+            console.log("to_enroll",to_enroll,Object.keys(to_enroll).length)
+            console.log("other",other,Object.keys(other).length)
+            let table_div=document.createElement("div")
+            table_div.className="table_div"
+            table_div.id="table_div"
+            //----------------------------------------------------------------------------------------------------------
+            table_div.innerHTML=table_div.innerHTML+"<h3>Current Courses</h3>"
+            let table = `
+                
+                <table border="0" cellpadding="6" cellspacing="0">
+                    <thead>
+                        <tr>
+                            <th>A/A</th>
+                            <th>Course ID</th>
+                            <th>Name</th>
+                            <th>Description</th>
+                            <th>Credits</th>
+                            <th>Level</th>
+                            <th>Degree</th>
+                            <th>Semester</th>
+                            <th>Prerequisites</th>
+                            <th>Grade</th>
+                           
+                        </tr>
+                    </thead>
+                    <tbody>
+            `;
+
+
+            Object.values(failed).forEach((course,index) => {
+                table += `
+                    <tr>
+                        <td class="aa">${index+1}</td>
+                        <td>${course.course_id}</td>
+                        <td>${course.course_name}</td>
+                        <td class="truncate"  title="${course.course_description}">${course.course_description}</td>
+                        <td>${course.course_credits}</td>
+                        <td>${course.course_level}</td>
+                        <td>${course.degree}</td>
+                        <td>
+                            ${course.fall_semester ==="yes" ? "Fall " : ""}
+                            ${course.spring_semester ==="yes" ? "Spring " : ""}
+                            ${course.summer_term ==="yes" ? "Summer Term" : ""}
+                            ${course.summer_1 ==="yes" ? "Summer 1" : ""}
+                            ${course.summer_2 ==="yes" ? "Summer 2" : ""}
+                        </td>
+                        <td class="truncate_pre" title="${Object.keys(course.prerequisites).length > 0 
+                                ? Object.keys(course.prerequisites).join(', ') 
+                                : '-'}">${Object.keys(course.prerequisites).length > 0 
+                                ? Object.keys(course.prerequisites).join(', ') 
+                                : '-'}
+                        </td>
+                        <td>${course.grade ? course.grade : "-"}</td>
+                       
+                    </tr>
+                `;
+            });
+            let index2=0
+            Object.values(to_enroll).forEach((course,index) => {
+                if(course.enrolled){
+                    index2=index2+1
+                    table += `
+                        <tr>
+                            <td class="aa">${Object.keys(failed).length+index2}</td>
+                            <td>${course.course_id}</td>
+                            <td>${course.course_name}</td>
+                            <td class="truncate"  title="${course.course_description}">${course.course_description}</td>
+                            <td>${course.course_credits}</td>
+                            <td>${course.course_level}</td>
+                            <td>${course.degree}</td>
+                            <td>
+                                ${course.fall_semester ==="yes" ? "Fall " : ""}
+                                ${course.spring_semester ==="yes" ? "Spring " : ""}
+                                ${course.summer_term ==="yes" ? "Summer Term" : ""}
+                                ${course.summer_1 ==="yes" ? "Summer 1" : ""}
+                                ${course.summer_2 ==="yes" ? "Summer 2" : ""}
+                            </td>
+                            <td class="truncate_pre" title="${Object.keys(course.prerequisites).length > 0 
+                                    ? Object.keys(course.prerequisites).join(', ') 
+                                    : '-'}">${Object.keys(course.prerequisites).length > 0 
+                                    ? Object.keys(course.prerequisites).join(', ') 
+                                    : '-'}
+                            </td>
+                            <td>${course.grade ? course.grade : "-"}</td>
+                    `;
+                    // if(course.enrolled){
+                    //     table += `<td>
+                    //             <input type="checkbox" name="selected_courses" value="${course.course_id}" checked>
+                    //         </td>
+                    //     </tr>`
+                    // }else{
+                    //     table += `<td>
+                    //             <input type="checkbox" name="selected_courses" value="${course.course_id}">
+                    //         </td>
+                    //     </tr>`
+                    // }
+                    table=table+"</tr>"
+                }
+            });
+
+            table  += `
+            </tbody>
+                </table>
+                
+            `;
+            // console.log(table)
+            table_div.innerHTML=table_div.innerHTML+table
+
+
+            //-----------------------------------------------------------------------------------------------------------
+            table_div.innerHTML=table_div.innerHTML+"<h3>Courses To Enroll</h3>"
+            table = `
+                <form id="coursesForm" method="POST" action="/courseenrollment/">
+                    {% csrf_token %}
+                     <input type="hidden" name="student_id" value="${ student_id }">
+                <table border="0" cellpadding="6" cellspacing="0">
+                    <thead>
+                        <tr>
+                            <th>A/A</th>
+                            <th>Course ID</th>
+                            <th>Name</th>
+                            <th>Description</th>
+                            <th>Credits</th>
+                            <th>Level</th>
+                            <th>Degree</th>
+                            <th>Semester</th>
+                            <th>Prerequisites</th>
+                            <th>Grade</th>
+                            <th>Enrollment</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+            `;
+
+
+            Object.values(failed).forEach((course,index) => {
+                table += `
+                    <tr>
+                        <td class="aa">${index+1}</td>
+                        <td>${course.course_id}</td>
+                        <td>${course.course_name}</td>
+                        <td class="truncate"  title="${course.course_description}">${course.course_description}</td>
+                        <td>${course.course_credits}</td>
+                        <td>${course.course_level}</td>
+                        <td>${course.degree}</td>
+                        <td>
+                            ${course.fall_semester ==="yes" ? "Fall " : ""}
+                            ${course.spring_semester ==="yes" ? "Spring " : ""}
+                            ${course.summer_term ==="yes" ? "Summer Term" : ""}
+                            ${course.summer_1 ==="yes" ? "Summer 1" : ""}
+                            ${course.summer_2 ==="yes" ? "Summer 2" : ""}
+                        </td>
+                        <td class="truncate_pre" title="${Object.keys(course.prerequisites).length > 0 
+                                ? Object.keys(course.prerequisites).join(', ') 
+                                : '-'}">${Object.keys(course.prerequisites).length > 0 
+                                ? Object.keys(course.prerequisites).join(', ') 
+                                : '-'}
+                        </td>
+                        <td>${course.grade ? course.grade : "-"}</td>
+                        <td>
+                            <input type="checkbox" name="selected_courses" value="${course.course_id}" checked>
+                        </td>
+                    </tr>
+                `;
+            });
+            Object.values(to_enroll).forEach((course,index) => {
+                table += `
+                    <tr>
+                        <td class="aa">${Object.keys(failed).length+index+1}</td>
+                        <td>${course.course_id}</td>
+                        <td>${course.course_name}</td>
+                        <td class="truncate"  title="${course.course_description}">${course.course_description}</td>
+                        <td>${course.course_credits}</td>
+                        <td>${course.course_level}</td>
+                        <td>${course.degree}</td>
+                        <td>
+                            ${course.fall_semester ==="yes" ? "Fall " : ""}
+                            ${course.spring_semester ==="yes" ? "Spring " : ""}
+                            ${course.summer_term ==="yes" ? "Summer Term" : ""}
+                            ${course.summer_1 ==="yes" ? "Summer 1" : ""}
+                            ${course.summer_2 ==="yes" ? "Summer 2" : ""}
+                        </td>
+                        <td class="truncate_pre" title="${Object.keys(course.prerequisites).length > 0 
+                                ? Object.keys(course.prerequisites).join(', ') 
+                                : '-'}">${Object.keys(course.prerequisites).length > 0 
+                                ? Object.keys(course.prerequisites).join(', ') 
+                                : '-'}
+                        </td>
+                        <td>${course.grade ? course.grade : "-"}</td>
+                `;
+                if(course.enrolled){
+                    table += `<td>
+                            <input type="checkbox" name="selected_courses" value="${course.course_id}" checked>
+                        </td>
+                    </tr>`
+                }else{
+                    table += `<td>
+                            <input type="checkbox" name="selected_courses" value="${course.course_id}">
+                        </td>
+                    </tr>`
+                }
+            });
+
+            table  += `
+            </tbody>
+                </table>
+                <div>
+                    <button type="submit" class="submit-btn">Submit Selected Courses</button>
+                </div>
+                </form>
+            `;
+            // console.log(table)
+            table_div.innerHTML=table_div.innerHTML+table
+            let totalCredits = Object.values(passed).reduce((sum, course) => sum + course.course_credits, 0);
+            table_div.innerHTML=table_div.innerHTML+`<h3>Passed Courses (${Object.keys(passed).length} Courses, ${totalCredits} Credits)</h3>`
+            let table_passed = `
+                            <table border="0" cellpadding="6" cellspacing="0">
+                                <thead>
+                                    <tr>
+                                        <th>A/A</th>
+                                        <th>Course ID</th>
+                                        <th>Name</th>
+                                        <th>Description</th>
+                                        <th>Credits</th>
+                                        <th>Level</th>
+                                        <th>Degree</th>
+                                        <th>Semester</th>
+                                        <th>Prerequisites</th>
+                                        <th>Grade</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                        `;
+            Object.values(passed).forEach((course,index) => {
+                table_passed += `
+                    <tr>
+                        <td class="aa">${index+1}</td>
+                        <td>${course.course_id}</td>
+                        <td>${course.course_name}</td>
+                        <td class="truncate"  title="${course.course_description}">${course.course_description}</td>
+                        <td>${course.course_credits}</td>
+                        <td>${course.course_level}</td>
+                        <td>${course.degree}</td>
+                        <td>
+                            ${course.fall_semester ==="yes" ? "Fall " : ""}
+                            ${course.spring_semester ==="yes" ? "Spring " : ""}
+                            ${course.summer_term ==="yes" ? "Summer Term" : ""}
+                            ${course.summer_1 ==="yes" ? "Summer 1" : ""}
+                            ${course.summer_2 ==="yes" ? "Summer 2" : ""}
+                        </td>
+                        <td class="truncate_pre" title="${Object.keys(course.prerequisites).length > 0 
+                                ? Object.keys(course.prerequisites).join(', ') 
+                                : '-'}">${Object.keys(course.prerequisites).length > 0 
+                                ? Object.keys(course.prerequisites).join(', ') 
+                                : '-'}
+                        </td>
+                        <td>${course.grade ? course.grade : "-"}</td>
+                    </tr>
+                `;
+            });     
+            table_passed+= `
+            </tbody>
+                </table>
+                
+            `;
+            // console.log(table)
+            table_div.innerHTML=table_div.innerHTML+table_passed  
+            
+            table_div.innerHTML=table_div.innerHTML+"<h3>Unlocked Courses</h3>"
+            let table_other = `
+                            <table border="0" cellpadding="6" cellspacing="0">
+                                <thead>
+                                    <tr>
+                                        <th>A/A</th>
+                                        <th>Course ID</th>
+                                        <th>Name</th>
+                                        <th>Description</th>
+                                        <th>Credits</th>
+                                        <th>Level</th>
+                                        <th>Degree</th>
+                                        <th>Semester</th>
+                                        <th>Prerequisites</th>
+                                        <th>Grade</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                        `;
+            Object.values(other).forEach((course,index) => {
+                table_other += `
+                    <tr>
+                        <td class="aa">${index+1}</td>
+                        <td>${course.course_id}</td>
+                        <td>${course.course_name}</td>
+                        <td class="truncate"  title="${course.course_description}">${course.course_description}</td>
+                        <td>${course.course_credits}</td>
+                        <td>${course.course_level}</td>
+                        <td>${course.degree}</td>
+                        <td>
+                            ${course.fall_semester ==="yes" ? "Fall " : ""}
+                            ${course.spring_semester ==="yes" ? "Spring " : ""}
+                            ${course.summer_term ==="yes" ? "Summer Term" : ""}
+                            ${course.summer_1 ==="yes" ? "Summer 1" : ""}
+                            ${course.summer_2 ==="yes" ? "Summer 2" : ""}
+                        </td>
+                        <td class="truncate_pre" title="${Object.keys(course.prerequisites).length > 0 
+                                ? Object.keys(course.prerequisites).join(', ') 
+                                : '-'}">${Object.keys(course.prerequisites).length > 0 
+                                ? Object.keys(course.prerequisites).join(', ') 
+                                : '-'}
+                        </td>
+                        <td>${course.grade ? course.grade : "-"}</td>
+                    </tr>
+                `;
+            });     
+            table_other+= `
+            </tbody>
+                </table>
+                
+            `;
+            // console.log(table)
+            table_div.innerHTML=table_div.innerHTML+table_other
+            return table_div;
+        }
+
+        function student_enrollment(degree_courses,student_courses,student_id){
+            console.log("degree_course:",degree_courses)
+            console.log("student_courses:",student_courses)
+            document.body.insertBefore(
+                CoursesTable(degree_courses,student_courses,student_id),
+                document.body.children[1]
+            )
+        }
+
+        function admin_enrollment(){
+            let filter_div=document.createElement("div")
+            filter_div.className="filters"
+            let degree_select=document.createElement("select")
+            let op1=document.createElement("option")
+            op1.value=""
+            op1.disabled=true
+            op1.selected=true
+            op1.hidden=true
+            op1.innerText="Select Degree"
+            degree_select.appendChild(op1)
+            Object.values(degrees_json).forEach((degree_json)=>{
+                let op=document.createElement("option")
+                op.value=degree_json.id
+                op.innerText=degree_json.degree
+                degree_select.appendChild(op)
+            })
+            let student_div=document.createElement("div")
+            student_div.className="student_div"
+            let student_search=document.createElement("input")
+            student_search.type="text"
+            student_search.placeholder="Search student..."
+            student_search.hidden=true
+            let student_select=document.createElement("select")
+            student_select.hidden=true
+            student_select.size="5"
+            student_search.addEventListener("input",()=>{
+                let to_search=student_search.value.toLowerCase()
+                Object.values(degrees_json[degree_select.value]["students"]).forEach((student_json)=>{
+                    if(JSON.stringify(student_json).toLowerCase().includes(to_search)){
+                        student_json.option.hidden=false
+                    }else{
+                        student_json.option.hidden=true
+                    }
+                })
+            })
+            degree_select.onchange=()=>{
+                student_select.innerHTML=""
+                let op2=document.createElement("option")
+                op2.value=""
+                op2.disabled=true
+                op2.selected=true
+                op2.hidden=true
+                op2.innerText="Select Student"
+                student_select.appendChild(op2)
+                Object.values(degrees_json[degree_select.value]["students"]).forEach((student_json)=>{
+                    // console.log(student_json.first_name,student_json.last_name)
+                    let op=document.createElement("option")
+                    op.value=student_json.id
+                    op.innerText=student_json.id+". "+student_json.first_name+" "+student_json.last_name
+                    student_select.appendChild(op)
+                    student_json.option=op
+                })
+                student_select.onchange=()=>{
+                    const table_div = document.getElementById("table_div")
+                    if (table_div) {        // Check if it exists
+                        table_div.remove();  // Remove it from the DOM
+                    }
+                    document.body.insertBefore(
+                        CoursesTable(courses_for_degree_json[degree_select.value],student_courses_json[student_select.value],student_select.value),
+                        document.body.children[2]
+                    )
+                }
+                student_search.hidden=false
+                student_select.hidden=false
+                student_search.value=""
+            }
+            filter_div.appendChild(degree_select)
+            student_div.appendChild(student_search)
+            student_div.appendChild(student_select)
+            filter_div.appendChild(student_div)
+            document.body.insertBefore(
+                filter_div,
+                document.body.children[1]
+            )
+        }
+
+        window.onload=function(){
+            if(typeof courses_for_degree_json ==="string"){
+                courses_for_degree_json=JSON.parse(courses_for_degree_json)
+                console.log("courses_for_degree_json:",courses_for_degree_json)
+            }
+            if(typeof student_courses_json ==="string"){
+                student_courses_json=JSON.parse(student_courses_json)
+                console.log("student_courses_json:",student_courses_json)
+            }
+            if(typeof degrees_json ==="string"){
+                try{
+                    degrees_json=JSON.parse(degrees_json)
+                    console.log("degrees_json:",degrees_json)
+                }
+                catch{
+
+                }
+            }
+            
+            
+            if(logged_student_id){
+                student_enrollment(courses_for_degree_json[logged_student_degree_id],student_courses_json[logged_student_id],logged_student_id)
+            }else{
+                admin_enrollment()
+            }
+        }
+    </script>
+
+    <script>
+        window.addEventListener("load", function() {
+            const form = document.getElementById("coursesForm");
+            
+            if (form) {  // make sure the form exists
+                form.addEventListener("submit", function(e) {
+                    // Count all checked checkboxes with name "selected_courses"
+                    const checkedCourses = form.querySelectorAll("input[name='selected_courses']:checked");
+
+                    if (checkedCourses.length > 5) {
+                        e.preventDefault();  // stop submission
+                        alert("You can only enroll in up to 5 courses. Please deselect some courses.");
+                    }
+                    // else the form submits normally
+                });
+            }
+        });
+
+    </script>
+
+{% endblock %}
+
+{% block body %}
+
+
+{% endblock %}

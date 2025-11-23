@@ -1,0 +1,111 @@
+/* General Container */
+.container {
+    margin: 0 auto;
+    padding: 20px;
+    /* font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif; */
+    
+}
+
+/* Page Title */
+.users h2 {
+    text-align: center;
+    font-size: 2rem;
+    font-weight: bold;
+    color: #0a3d62; /* deep navy blue */
+    margin-bottom: 30px;
+}
+
+
+/* users List Layout */
+#users-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 20px;
+    justify-content: center; /* centers the grid */
+}
+
+/* Course Card */
+.users-card {
+    background: #ffffff;
+    border-radius: 12px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+    padding: 20px;
+    border-top: 4px solid #1e90ff; /* main blue accent */
+    display: flex;
+    flex-direction: column; /* stack content vertically */
+    justify-content: space-between; /* space between content and button */
+    min-height: 420px; /* fixed height for consistency */
+    max-width: 350px;
+}
+
+/* Hover Effect */
+.users-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.15);
+}
+
+/* Course Title */
+.users-card h3 {
+    color: #145a8d; /* medium blue */
+    margin-bottom: 10px;
+    font-size: 1.2rem;
+}
+
+/* Course Details */
+.users-card p {
+    margin: 6px 0;
+    font-size: 0.95rem;
+    color: #333;
+}
+
+/* Prerequisites styling */
+.users-card p strong {
+    color: #0a3d62;
+}
+
+/* Update Link Button */
+.users-card .but {
+    margin-top: 5px; /* pushes button to bottom */
+    display: flex; /* flex for centering text */
+    align-items: center;
+    justify-content: center;
+    padding: 8px 14px;
+    background-color: #1e90ff;
+    color: white;
+    text-decoration: none;
+    border-radius: 6px;
+    font-size: 0.9rem;
+    transition: background-color 0.2s ease;
+    height: 40px; /* fixed height for perfect vertical centering */
+    border:none;
+    font-weight: bold;
+}
+
+.users-card .but:hover {
+    background-color: #155fa0; /* darker blue on hover */
+}
+
+.users-card .dates{
+    color: gray;
+}
+
+.users-card a{
+    text-decoration: none;  /* remove underline */
+    cursor: pointer;         /* pointer cursor on hover */
+
+}
+
+/* Responsive adjustments */
+@media (max-width: 600px) {
+    .users h2 {
+        font-size: 1.5rem;
+    }
+    #users-list {
+        grid-template-columns: 1fr; /* Single column on small screens */
+    }
+    .users-card {
+        max-width: 100%;
+        min-height: auto; /* allow flexible height on small screens */
+    }
+}
+

@@ -1,0 +1,84 @@
+/* General container styling */
+.container {
+    padding: 20px;
+}
+
+/* Degrees section styling */
+
+
+.degrees h2 {
+    font-size: 2rem;
+    margin-bottom: 20px;
+    color: #1f4e8e;
+}
+
+/* Degrees list container */
+#degrees-list {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 30px;
+    margin-top: 20px;
+    padding-left: 10px; /* slight padding so it’s not flush */
+}
+
+/* Each degree card */
+.degrees-card {
+    flex: 0 0 250px; /* fixed width */
+    max-width: 250px;
+    background-color: #f5f8ff; /* subtle light background */
+    border: 1px solid #1f4e8e;
+    border-radius: 8px;
+    padding: 15px 20px;
+    box-shadow: 0 2px 6px rgba(31, 78, 142, 0.15);
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    cursor: default;
+
+    display: flex;
+    flex-direction: column;
+    /* height: 280px; reduced height to bring button up */
+}
+
+.degrees-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 6px 12px rgba(31, 78, 142, 0.3);
+}
+
+/* Degree title */
+.degrees-card h3 {
+    font-size: 1.3rem;
+    color: #1f4e8e;
+    margin-bottom: 10px;
+    cursor: pointer;
+    transition: color 0.3s ease;
+}
+
+.degrees-card h3:hover {
+    color: #103466;
+}
+
+/* Description text */
+.degrees-card p {
+    font-size: 1rem;
+    color: #333;
+    margin-bottom: 10px;
+    flex-grow: 1; /* pushes the button down to consistent spot */
+}
+
+/* Update link styled as button */
+.degrees-card a, .degrees-card button{
+    display: inline-block;
+    text-decoration: none;
+    background-color: #1f4e8e;
+    color: white;
+    border-radius: 20px;
+    padding: 8px 20px;
+    font-weight: 600;
+    transition: background-color 0.3s ease;
+    align-self: center; /* center the button horizontally */
+    margin-bottom: 5px;
+}
+
+.degrees-card a:hover, .degrees-card button:hover {
+    background-color: #103466;
+}

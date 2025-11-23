@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+
+{% block title %}Degrees{% endblock %}
+
+{% block header %}
+<link rel="stylesheet" href="/static/css/degrees.css">
+<script src="/static/javascript/delete_modal.js"></script>
+<link rel="stylesheet" href="/static/css/modal.css">
+<script src="/static/javascript/SearchBar.js"></script>
+<link rel="stylesheet" href="/static/css/searchbar.css">
+<script>
+    window.onload=function(){
+        let card_list=document.getElementsByClassName("degrees-card")
+        let cards = Array.from(card_list);
+        
+        
+        let searchbar=SearchBar("Search degrees...",(search_string,search_bar_div)=>{
+            let search_str_list=search_string.split(" ")
+            cards.forEach((card,index)=>{
+                
+                if(search_string===""){//an den exei grapseo kati h sbisei ta grammena emfanizei ola ta cards
+                    card.hidden=false
+                    
+                }
+                else{
+                    let found=true
+                    search_str_list.forEach((str)=>{
+                        if(!card.textContent.toLowerCase().includes(str.toLowerCase())){
+                            found=false
+                        }
+                    })
+                    if(found){//if the card contains all substrings of searchstring
+                        
+                        card.hidden=false
+                    }else{
+                        card.hidden=true
+                    }
+
+                    
+                }
+            })
+        })
+        let cards_div=document.getElementById("degrees")
+        let search_bar_div=document.createElement("div")
+        search_bar_div.className="search_bar_div"
+        search_bar_div.appendChild(searchbar)
+        cards_div.insertBefore(
+                search_bar_div,
+                cards_div.children[1]
+            )
+        
+    }
+</script>
+
+
+
+{% endblock %}
+
+{% block body %}
+<div class="container">
+    <div class="degrees" id="degrees">
+        <h2>Degrees</h2>
+        
+      
+        <div id="degrees-list">
+            <!-- Loop through the products in the database -->
+            <div class="degrees-list"></div>
+                {% for degree in degrees_json %}               
+                    
+                    <div class="degrees-card">
+                       
+                        <h3>{{ degree.degree }}</h3>
+                        <p>Description: {{ degree.degree_description }}</p>
+                        <a href="/updatedegree/{{ degree.id }}">Update</a>
+                        <!-- {% if user.is_authenticated and user.is_superuser %}
+                            <form method="POST"  action="/deletedegree/{{ degree.id }}/">
+                                {% csrf_token %}
+                                <button type="submit" class="add-to-cart delete">Delete</button>
+                            </form>
+                        {% endif %} -->
+                        <button type="button" onclick='deleteModal("/deletedegree/{{ degree.id }}/")'>Delete</button>
+                    </div>
+                   
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+
+
+
+
+</div>
+</body>
+</html>
+{% endblock %}
+
+

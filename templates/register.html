@@ -1,0 +1,193 @@
+{% extends "base.html" %}
+
+{% block title %}
+    {% if user %}
+        Update User
+    {% else %}
+        Register User
+    {% endif %}
+{% endblock %}
+
+
+{% block header %}
+<link rel="stylesheet" href="/static/css/register.css">
+<script src="/static/javascript/register.js"></script>
+
+
+{% endblock %}
+
+
+{% block body %}
+
+<div class="form-container">
+    {% if user.is_authenticated  %}
+        <form method="POST">
+            {% csrf_token %}
+            {% if user_by_id  %}
+                <h2 class="form-title">Update User</h2>
+            {% else %}
+                <h2 class="form-title">Register User</h2>
+            {% endif %}
+            {% if user_by_id  %}
+                <div class="mb-3">
+                    <label for="usertype" class="form-label">User Type</label>
+                    <div>
+                        {% if user.is_superuser  %}
+                            <select name="usertype" id="usertype" onchange="show_hide_degree()" required>
+                        {% else %}
+                            <select name="usertype" id="usertype" onchange="show_hide_degree()" disabled>
+                        {% endif %}
+                            <!-- <option value="" disabled selected hidden>Select User Type</option> -->
+                            {% if user_by_id.is_superuser %}
+                                <option value="admin" selected>Administrator</option>
+                            {% else %}
+                                <option value="admin" >Administrator</option>
+                            {% endif %}
+                            {% if user_by_id.is_staff and not user_by_id.is_superuser %}
+                                <option value="chairman" selected>Chairman</option>
+                            {% else %}
+                                <option value="chairman" >Chairman</option>
+                            {% endif %}
+                            {% if not user_by_id.is_superuser and not user_by_id.is_staff %}
+                                <option value="student" selected>Student</option>
+                            {% else %}
+                                <option value="student" >Student</option>       
+                            {% endif %}     
+                        </select>
+                    </div>
+                </div>
+
+            {% else %}
+                <div class="mb-3">
+                    <label for="usertype" class="form-label">User Type</label>
+                    <div>
+                        <select name="usertype" id="usertype" onchange="show_hide_degree()" required>
+                            <option value="" disabled selected hidden>Select User Type</option>
+                            <option value="admin" >Administrator</option>
+                            <option value="chairman" >Chairman</option>
+                            <option value="student" >Student</option>            
+                        </select>
+                    </div>
+                </div>
+            {% endif %}
+            {% if user_by_id  %}
+                <div class="mb-3">
+                    <label for="username" class="form-label">Username</label>
+                    <input type="text" class="form-control" id="username" name="username" placeholder="Enter your username" value="{{ user_by_id.username }}" required>
+                </div>
+            
+            {% else %} 
+                <div class="mb-3">
+                    <label for="username" class="form-label">Username</label>
+                    <input type="text" class="form-control" id="username" name="username" placeholder="Enter your username" required>
+                </div>
+            {% endif %}
+            {% if user_by_id  %}
+                <div class="mb-3">
+                    <label for="password" class="form-label">Password</label>
+                    <input type="password" class="form-control" id="password" name="password" placeholder="Enter your new password or leave it empty to keep old">
+                </div>
+            {% else %} 
+                <div class="mb-3">
+                    <label for="password" class="form-label">Password</label>
+                    <input type="password" class="form-control" id="password" name="password" placeholder="Enter your password" required>
+                </div>
+            {% endif %}
+            {% if user_by_id  %}
+                <div class="mb-3">
+                    <label for="email" class="form-label">Email</label>
+                    <input type="email" class="form-control" id="email" name="email" placeholder="Enter your email"  value="{{ user_by_id.email }}" required>
+                </div>
+            {% else %} 
+                <div class="mb-3">
+                    <label for="email" class="form-label">Email</label>
+                    <input type="email" class="form-control" id="email" name="email" placeholder="Enter your email" required>
+                </div>
+            {% endif %}
+            {% if user_by_id  %}
+                <div class="mb-3">
+                    <label for="first_name" class="form-label">First Name</label>
+                    <input type="text" class="form-control" id="first_name" name="first_name" placeholder="Enter your first name" value="{{ user_by_id.first_name }}" required>
+                </div>
+            {% else %} 
+                <div class="mb-3">
+                    <label for="first_name" class="form-label">First Name</label>
+                    <input type="text" class="form-control" id="first_name" name="first_name" placeholder="Enter your first name" required>
+                </div>
+            {% endif %}
+            {% if user_by_id  %}
+                <div class="mb-3">
+                    <label for="last_name" class="form-label">Last Name</label>
+                    <input type="text" class="form-control" id="last_name" name="last_name" placeholder="Enter your last name" value="{{ user_by_id.last_name }}" required>
+                </div>
+            {% else %} 
+                <div class="mb-3">
+                    <label for="last_name" class="form-label">Last Name</label>
+                    <input type="text" class="form-control" id="last_name" name="last_name" placeholder="Enter your last name" required>
+                </div>
+            {% endif %}
+             
+                
+            {% if user_by_id %} 
+                {% if user_by_id.is_superuser %} 
+                    <div class="mb-3" id="deggre_div" hidden>
+                {% else %} 
+                    <div class="mb-3" id="deggre_div">
+                {% endif %}
+                <label for="degree" class="form-label">Degree</label>
+                
+                <div> 
+                    {% if user_by_id.is_superuser %}            
+                        <select name="degree" id="degree" hidden>
+                    {% else %} 
+                        {% if user.is_superuser  %}
+                            <select name="degree" id="degree">
+                        {% else %} 
+                            <select name="degree" id="degree" disabled>
+                        {% endif %}
+                    {% endif %}
+                    {% if user_by_id.is_superuser %}       
+                        <option value="" disabled selected hidden>Select Degree</option>
+                   
+                    {% endif %}
+                    {% if not user_by_id.is_superuser %}  
+                        {% for degree in unique_degrees %}
+                            <option value="{{ degree.id }}" {% if degree.id == user_by_id.degree_id %}selected{% endif %}>{{ degree.degree }}</option>
+                        {% endfor %}
+                    {% else %} 
+                        {% for degree in unique_degrees %}
+                                <option value="{{ degree.id }}" >{{ degree.degree }}</option>
+                        {% endfor %}
+                    {% endif %}
+                    </select>
+                </div>  
+                </div>
+            {% else %}  
+                <div class="mb-3" id="deggre_div" hidden>
+                    <label for="degree" class="form-label">Degree</label>
+                    <div>   
+                             
+                        <select name="degree" id="degree" hidden>
+                            <option value="" disabled selected hidden>Select Degree</option>
+                            {% for degree in unique_degrees %}
+                                <option value="{{ degree.id }}" >{{ degree.degree }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>  
+                </div>
+            {% endif %}
+            
+            {% if user_by_id %} 
+                <button type="submit" class="btn btn-primary btn-submit">Update User</button>
+            {% else %} 
+                <button type="submit" class="btn btn-primary btn-submit">Register User</button>
+            {% endif %}
+            
+        </form>
+    {% else %}
+        <p class="reg_p">Please contact administrators to get your credentials...</p>
+    {% endif %}
+</div>
+
+
+{% endblock %}

@@ -1,0 +1,82 @@
+.truncate {
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            max-width: 300px; /* adjust to your table cell width */
+        }
+        .truncate_pre {
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            max-width: 200px; /* adjust to your table cell width */
+        }
+        .table_div {
+            width: 100%;         /* div takes full screen width */
+            overflow-x: auto;    /* add horizontal scroll if table is too wide */
+            text-align: center;
+        }
+
+        .table_div table {
+            width: 100%;         /* table stretches across the div */
+            border-collapse: collapse; /* nicer borders */
+        }
+        .table_div th, 
+        .table_div td {
+            text-align: center;
+            padding: 8px;
+        }
+        .table_div th{
+            color:#1f4e8e;
+        }
+        .table_div h2, .table_div h3{
+            /* text-decoration: underline; */
+            margin-top: 100px;
+            margin-bottom: 30px;
+            color:#1f4e8e;
+            border-bottom: 2px solid #1f4e8e; 
+        }
+        .aa{
+            color:#78aefa;
+        }
+
+        .submit-btn{
+            background-color:#1f4e8e;
+            color: white;
+            border-radius: 5px;
+            border: none;
+            padding: 10px;
+            font-weight: bold;
+            margin-top: 10px;
+        }
+        .submit-btn:hover{
+            background-color:lightblue;
+            color: #1f4e8e;
+        }
+        .student_div{
+            display: flex;
+            flex-direction: column;
+            width:300px;
+            margin-top: 10px;
+        }
+        .filters{
+            margin-top: 10px;
+            margin-left: 40%;
+            
+        }
+        .filters select {
+           
+            padding: 10px 6px;
+            border: 2px solid #0047b3;
+            border-radius: 6px;
+            font-size: 1rem;
+            background-color: #fff;
+            color: black; /* changed from blue to black */
+            /* appearance: none; */
+            cursor: pointer;
+            
+        }
+        .filters input{
+            border: 2px solid #0047b3;
+            border-radius: 4px;
+            margin-bottom: 4px;
+        }

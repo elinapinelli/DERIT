@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+
+{% block title %}Chatbot{% endblock %}
+
+{% block header %}
+<meta name="csrf-token" content="{{ csrf_token }}">
+<script src="/static/javascript/SearchBar.js"></script>
+<link rel="stylesheet" href="/static/css/searchbar.css">
+<script>
+    var questions = '{{ questions|safe }}'
+    if(typeof questions ==="string"){
+        questions=JSON.parse(questions)
+    }
+    let questiions_str="You can ask questions like:\n"+questions.join("\n")
+    window.onload=function(){
+        const csrftoken = document.querySelector('meta[name="csrf-token"]').getAttribute('content');
+
+        // console.log(`csrftoken:${csrftoken}`)
+
+        let search_bar_div=document.getElementById("search_bar_div")
+        let answer_p=document.getElementById("answer")
+        let searchbar=SearchBar("Ask chatbot...",(search_string,search_bar_div)=>{
+            
+            if(search_string===""){
+               answer_p.innerText=questiions_str 
+            }
+            else{
+                answer_p.innerText="Please wait ...."
+                let data={question:search_string}
+                fetch('/chatbot/', {
+                    method: 'POST',               // HTTP method
+                    headers: {
+                        'Content-Type': 'application/json',  // Sending JSON
+                        'X-CSRFToken': csrftoken             // If using Django CSRF protection
+                    },
+                    body: JSON.stringify(data)    // Convert JS object to JSON string
+                })
+                .then(response => {
+                    if (!response.ok) {
+                        throw new Error('Network response was not ok');
+                    }
+                    return response.json();       // or response.text() depending on your backend
+                })
+                .then(result => {
+                    // console.log('Success:', result);
+                    answer_p.innerText=result.answer
+
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                });
+            }
+        })
+        
+        search_bar_div.appendChild(searchbar)
+        searchbar.clear_input()
+    }
+    
+</script>
+<style>
+    #chat_title{
+        margin-bottom: 2px;
+        margin-top: 18px;
+    }
+    #container{
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+    }
+</style>
+
+{% endblock %}
+
+{% block body %}
+<div class="container" id="container">
+    <div class="chat_header_div" id="chat_header_div">
+        <h2>Chatbot</h2>
+    </div>
+    <div id="search_bar_div">
+
+    </div>
+    <div >
+        <p id="chat_title"><strong>Chatbot:</strong></p>
+        <p id="answer"></p>
+    </div>
+</div>
+
+
+{% endblock %}

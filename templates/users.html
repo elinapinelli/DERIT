@@ -1,0 +1,105 @@
+{% extends "base.html" %}
+
+{% block title %}Users{% endblock %}
+
+{% block header %}
+<link rel="stylesheet" href="/static/css/users.css">
+<script src="/static/javascript/delete_modal.js"></script>
+<link rel="stylesheet" href="/static/css/modal.css">
+<script src="/static/javascript/SearchBar.js"></script>
+<link rel="stylesheet" href="/static/css/searchbar.css">
+<script>
+    window.onload=function(){
+        let user_card_list=document.getElementsByClassName("users-card")
+        let user_cards = Array.from(user_card_list);
+        
+        
+        let searchbar=SearchBar("Search user...",(search_string,search_bar_div)=>{
+            let search_str_list=search_string.split(" ")
+            user_cards.forEach((card,index)=>{
+                
+                if(search_string===""){//an den exei grapseo kati h sbisei ta grammena emfanizei ola ta cards
+                    card.hidden=false
+                    
+                }
+                else{
+                    let found=true
+                    search_str_list.forEach((str)=>{
+                        if(!card.textContent.toLowerCase().includes(str.toLowerCase())){
+                            found=false
+                        }
+                    })
+                    if(found){//if the card contains all substrings of searchstring
+                        
+                        card.hidden=false
+                    }else{
+                        card.hidden=true
+                    }
+
+                    
+                }
+            })
+        })
+        let users_div=document.getElementById("users")
+        let search_bar_div=document.createElement("div")
+        search_bar_div.className="search_bar_div"
+        search_bar_div.appendChild(searchbar)
+        users_div.insertBefore(
+                search_bar_div,
+                users_div.children[1]
+            )
+        
+    }
+</script>
+
+{% endblock %}
+
+{% block body %}
+<div class="container">
+    <div class="users" id="users">
+        <h2>Users</h2>
+        
+        <div id="users-list">
+            {% for user in users %}               
+                <div class="users-card">
+                    <h3><strong>{{ user.first_name }} {{ user.last_name }}</strong></h3>
+                    <p><strong>Username:</strong> {{ user.username }}</p>
+                    <p><strong>Email:</strong> <a href="mailto:{{ user.email }}">{{ user.email }}</a></p>
+                    {% if user.is_superuser %}
+                        <p><strong>User type:</strong> Administrator</p>
+                    {% else %}
+                        {% if user.is_staff %}
+                            <p><strong>User type:</strong> Chairman</p>
+                        {% else %}
+                            <p><strong>User type:</strong> Student</p>
+                        {% endif %}
+                    {% endif %}
+                    {% if user.degree_id == 0 %}
+                        <p><strong>Degree:</strong> -</p>
+                    {% else %}
+                        {% for degree in unique_degrees %}  
+                            {% if user.degree_id == degree.id %}
+                                <p><strong>Degree:</strong> {{ degree.degree }}</p>
+                            {% endif %}
+                        {% endfor %} 
+                    {% endif %}
+                    <p class="dates"><strong>Date Registered:</strong> {{ user.date_joined|date:"Y-m-d H:i" }}</p>
+                    <p class="dates"><strong>Last Login:</strong> {{ user.last_login|date:"Y-m-d H:i" }}</p>
+                    
+                    
+                    <a class="but" href="/accounts/updateuser/{{ user.id }}">Update</a>
+                     <!-- {% if user.is_authenticated and user.is_superuser %}
+                            <form method="POST"  action="/deletecourse/{{ course.id }}/">
+                                {% csrf_token %}
+                                <button type="submit" class="add-to-cart delete">Delete</button>
+                            </form>
+                        {% endif %} --> 
+                        <button class="but" type="button" onclick='deleteModal("/accounts/deleteuser/{{ user.id }}/")'>Delete</button>
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+
+
+{% endblock %}

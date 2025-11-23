@@ -1,0 +1,174 @@
+/* General Container */
+.container {
+    margin: 0 auto;
+    padding: 20px;
+    /* font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif; */
+    
+}
+
+/* Page Title */
+.courses h2 {
+    text-align: center;
+    font-size: 2rem;
+    font-weight: bold;
+    color: #0a3d62; /* deep navy blue */
+    margin-bottom: 30px;
+}
+
+/* Courses List Layout */
+#courses-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 20px;
+    justify-content: center; /* centers the grid */
+}
+
+/* Course Card */
+.courses-card {
+    background: #ffffff;
+    border-radius: 12px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+    padding: 20px;
+    border-top: 4px solid #1e90ff; /* main blue accent */
+    display: flex;
+    flex-direction: column; /* stack content vertically */
+    /* justify-content: space-between; space between content and button */
+    /* min-height: 620px; fixed height for consistency */
+    max-width: 350px;
+    display: flex;
+    flex-direction: column;
+}
+
+/* Hover Effect */
+.courses-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.15);
+}
+
+/* Course Title */
+.courses-card h3 {
+    color: #145a8d; /* medium blue */
+    margin-bottom: 10px;
+    font-size: 1.2rem;
+}
+
+/* Course Details */
+.courses-card p {
+    margin: 6px 0;
+    font-size: 0.95rem;
+    color: #333;
+}
+
+/* Prerequisites styling */
+.courses-card p strong {
+    color: #0a3d62;
+}
+
+/* Update Link Button */
+.courses-card a,button {
+    /* margin-top: auto; pushes button to bottom */
+    display: flex; /* flex for centering text */
+    align-items: center;
+    justify-content: center;
+    padding: 8px 14px;
+    background-color: #1e90ff;
+    color: white;
+    text-decoration: none;
+    border-radius: 6px;
+    font-size: 0.9rem;
+    transition: background-color 0.2s ease;
+    height: 40px; /* fixed height for perfect vertical centering */
+    margin-top: 5px;
+    border: none;
+    font-weight: bold;
+}
+
+.courses-card a:hover,button:hover {
+    background-color: #155fa0; /* darker blue on hover */
+}
+
+.card-buttons {
+    margin-top: auto;           /* pushes it to the bottom */
+    display: flex;
+    flex-direction: column;
+}
+
+
+/* Responsive adjustments */
+@media (max-width: 600px) {
+    .courses h2 {
+        font-size: 1.5rem;
+    }
+    #courses-list {
+        grid-template-columns: 1fr; /* Single column on small screens */
+    }
+    .courses-card {
+        max-width: 100%;
+        min-height: auto; /* allow flexible height on small screens */
+    }
+}
+
+
+
+/* Filters Container */
+#filters_div {
+    display: flex;
+    flex-wrap: wrap;           
+    gap: 15px;                  /* space between filters */
+    margin: 20px 0 30px 0;      /* spacing above and below */
+    padding: 10px;
+    background: #f7faff;        /* light blue subtle background */
+    border-radius: 10px;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+    text-align: center;
+    align-items: center;      /* vertically align items */
+    justify-content: center;  /* center items horizontally */
+}
+
+/* Each dropdown */
+.filter_dd {
+    padding: 8px 12px;
+    font-size: 1rem;
+    border: 2px solid #1e90ff;
+    border-radius: 6px;
+    background: white;
+    color: #145a8d;
+    cursor: pointer;
+    transition: 0.2s ease;
+    text-align: center;          
+    text-align-last: center; 
+}
+
+/* Hover effect */
+.filter_dd:hover {
+    border-color: #155fa0;
+}
+
+/* Focus effect */
+.filter_dd:focus {
+    outline: none;
+    box-shadow: 0 0 4px #1e90ff;
+}
+
+
+/* Title inside filters */
+.filters_title {
+    width: 100%;
+    font-size: 1.2rem;
+    margin-bottom: 10px;
+    color: #0a3d62;
+    font-weight: bold;
+    text-align: center;
+    text-decoration: underline;
+
+}
+/* Mobile view */
+@media (max-width: 600px) {
+    #filters_div {
+        flex-direction: column;
+        align-items: center;  /* keep items centered on small screens */
+    }
+    .filter_dd {
+        width: 100%;
+    }
+}

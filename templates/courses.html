@@ -1,0 +1,285 @@
+{% extends "base.html" %}
+
+{% block title %}Courses{% endblock %}
+
+{% block header %}
+<link rel="stylesheet" href="/static/css/courses.css">
+<script src="/static/javascript/delete_modal.js"></script>
+<link rel="stylesheet" href="/static/css/modal.css">
+<script src="/static/javascript/SearchBar.js"></script>
+<link rel="stylesheet" href="/static/css/searchbar.css">
+<script>
+    window.onload=function(){
+        let card_list=document.getElementsByClassName("courses-card")
+        let cards = Array.from(card_list);
+        
+        
+        let searchbar=SearchBar("Search course...",(search_string,search_bar_div)=>{
+            let search_str_list=search_string.split(" ")
+            cards.forEach((card,index)=>{
+                
+                if(search_string===""){//an den exei grapseo kati h sbisei ta grammena emfanizei ola ta cards
+                    card.hidden=false
+                    
+                }
+                else{
+                    let found=true
+                    search_str_list.forEach((str)=>{
+                        if(!card.textContent.toLowerCase().includes(str.toLowerCase())){
+                            found=false
+                        }
+                    })
+                    if(found){//if the card contains all substrings of searchstring
+                        
+                        card.hidden=false
+                    }else{
+                        card.hidden=true
+                    }
+
+                    
+                }
+            })
+        })
+        let cards_div=document.getElementById("courses")
+        let search_bar_div=document.createElement("div")
+        search_bar_div.className="search_bar_div"
+        search_bar_div.appendChild(searchbar)
+        cards_div.insertBefore(
+                search_bar_div,
+                cards_div.children[1]
+            )
+        
+    }
+</script>
+<script>
+    window.onload=()=>{
+  
+        let uniques_json={"Semester":["Fall","Spring","Summer Term","Summer 1","Summer 2"],"Levels":[],"Path":[],"Emphasis":[]}
+
+        let cards = Array.from(document.getElementsByClassName("courses-card"))
+
+        cards.forEach(card => {
+            let level = card.querySelector("#p_level").innerText.split("Level: ")[1]
+            if (!uniques_json["Levels"].includes(level)) {
+                uniques_json["Levels"].push(level)
+            }
+            let path= card.querySelector("#p_path").innerText.split("Path: ")[1]
+            if (!uniques_json["Path"].includes(path)) {
+                uniques_json["Path"].push(path)
+            }
+            try{
+                let emphasis_list=card.querySelector("#p_emphasis").innerText.split("Emphasis: ")[1].split(", ")
+                emphasis_list.forEach((emphasis)=>{
+                    if (!uniques_json["Emphasis"].includes(emphasis)) {
+                        uniques_json["Emphasis"].push(emphasis)
+                    }
+
+                })
+            }catch{
+
+            }
+
+
+        })
+     
+        // console.log("uniques",uniques_json)
+        
+        
+        let filters_div=document.createElement("div")
+        filters_div.id="filters_div"
+        filters_div.className="filters_div"
+
+        let label = document.createElement("h3")
+        label.innerText = "Filters"
+        label.className = "filters_title"
+        filters_div.appendChild(label)
+
+        
+        function show_hide_cards(){
+            let selectedValues_json = {};
+            filters_div.querySelectorAll("select").forEach(sel => {
+                selectedValues_json[sel.id]=sel.value
+                
+            })
+            console.log(selectedValues_json)
+            cards.forEach(card => {
+                let show_card=true
+                let level = card.querySelector("#p_level").innerText.split("Level: ")[1]
+                if (!level.includes(selectedValues_json["Levels"])) {
+                    console.log(`card level: ${level}`)
+                    show_card=false
+                }
+                let path= card.querySelector("#p_path").innerText.split("Path: ")[1]
+                if (!path.includes(selectedValues_json["Path"])) {
+                    console.log(`card path: ${path}`)
+                    show_card=false
+                }
+                try{
+                    let emphasis=card.querySelector("#p_emphasis").innerText
+                    if(!emphasis.includes(selectedValues_json["Emphasis"])){
+                        console.log(`card emphasis: ${emphasis}`)
+                        show_card=false
+                    }
+                }catch{
+                    if(selectedValues_json["Emphasis"]!==""){
+                        show_card=false
+                        console.log(`card error emphasis: ${""}`)
+                    }
+                }
+                let sem=""
+                if(selectedValues_json["Semester"]==="Fall"){
+                    sem = card.querySelector("#p_fall").innerText.split("Fall Semester: ")[1]
+                }
+                else if(selectedValues_json["Semester"]==="Spring"){
+                    sem = card.querySelector("#p_spring").innerText.split("Spring Semester: ")[1]
+                    
+                }
+                else if(selectedValues_json["Semester"]==="Summer 1"){
+                    sem = card.querySelector("#p_summer1").innerText.split("Summer 1: ")[1]
+                    
+                }
+                else if(selectedValues_json["Semester"]==="Summer 2"){
+                    sem = card.querySelector("#p_summer2").innerText.split("Summer Term: ")[1]
+                    
+                }
+                else if(selectedValues_json["Semester"]==="Summer Term"){
+                    sem = card.querySelector("#p_term").innerText.split("Summer 2: ")[1]
+                }
+                if(sem==="no"){
+                    show_card=false
+                }
+
+                if(show_card){
+                    card.hidden=false
+                }else{
+                    card.hidden=true
+                }
+
+            })
+        }
+    
+        Object.entries(uniques_json).forEach(([key,value_list])=>{
+            // console.log(key,value)
+            value_list.sort()
+            let dd=document.createElement("select")
+            dd.id=`${key}`
+            dd.className=`filter_dd`
+            dd.innerHTML=`<option value="">-- Select ${key} --</option>`
+            value_list.forEach((value)=>{
+                dd.innerHTML=dd.innerHTML+`<option value="${value}">${value}</option>`
+            })
+
+            dd.onchange=()=>{
+                // console.log(dd.id,dd.value)
+                show_hide_cards()
+            }
+    
+            filters_div.appendChild(dd)
+    
+            let cards_div=document.getElementById("courses")
+            
+            cards_div.insertBefore(
+                filters_div,
+                cards_div.children[1]
+            )
+        })
+
+    }
+   
+</script>
+
+{% endblock %}
+
+{% block body %}
+<div class="container">
+    <div class="courses" id="courses">
+        <h2>Courses</h2>
+        
+        <div id="courses-list">
+            {% for course in courses_json %}    
+                {% if user.is_authenticated and user.is_superuser %}           
+                    <div class="courses-card">
+                        <h3>{{ course.course_id }} - {{ course.course_name }}</h3>
+                        <p>Description: {{ course.course_description }}</p>
+                        <p>Degree: {{ course.degree }}</p>
+                        <p>Credits: {{ course.course_credits }}</p>
+                        <p id="p_level">Level: {{ course.course_level }}</p>
+                        <p id="p_path">Path: {{ course.course_path }}</p>
+                        {% if course.emphasis %}
+                            <p id="p_emphasis">Emphasis:
+                                {% for emp in course.emphasis %}
+                                    {{  emp.emphasis_name }}{% if not forloop.last %}, {% endif %}
+                                {% endfor %}
+                            </p>
+                        
+                        {% endif %}
+                        <p>Elective: {{ course.choose_or_not }}</p>
+                        <p id="p_fall">Fall Semester: {{ course.fall_semester }}</p>
+                        <p id="p_spring">Spring Semester: {{ course.spring_semester }}</p>
+                        <p id="p_term">Summer Term: {{ course.summer_term }}</p>
+                        <p id="p_summer1">Summer 1: {{ course.summer_1 }}</p>
+                        <p id="p_summer2">Summer 2: {{ course.summer_2 }}</p>
+                        
+                        {% if course.prerequisites %}
+                            <p>Prerequisites:
+                                {% for pre in course.prerequisites %}
+                                    {{ pre.course_id }} - {{  pre.course_name }} - {{  pre.course_level }}{% if not forloop.last %}, {% endif %}
+                                {% endfor %}
+                            </p>
+                        {% else %}
+                            <p>Prerequisites:</p>
+                        {% endif %}
+                        <div class="card-buttons">
+                            <a href="/updatecourse/{{ course.id }}">Update</a>
+                            
+                            <button type="button" onclick='deleteModal("/deletecourse/{{ course.id }}/")'>Delete</button>
+                        </div>
+                    </div>
+                {% else %}
+                        {% if user.degree_id == course.degree_id %}
+                            <div class="courses-card">
+                                <h3>{{ course.course_id }} - {{ course.course_name }}</h3>
+                                <p>Description: {{ course.course_description }}</p>
+                                <p>Degree: {{ course.degree }}</p>
+                                <p>Credits: {{ course.course_credits }}</p>
+                                <p id="p_level">Level: {{ course.course_level }}</p>
+                                <p id="p_path">Path: {{ course.course_path }}</p>
+                                {% if course.emphasis %}
+                                    <p id="p_emphasis">Emphasis:
+                                        {% for emp in course.emphasis %}
+                                            {{  emp.emphasis_name }}{% if not forloop.last %}, {% endif %}
+                                        {% endfor %}
+                                    </p>
+                                
+                                {% endif %}
+                                <p>Elective: {{ course.choose_or_not }}</p>
+                                <p id="p_fall">Fall Semester: {{ course.fall_semester }}</p>
+                                <p id="p_spring">Spring Semester: {{ course.spring_semester }}</p>
+                                <p id="p_term">Summer Term: {{ course.summer_term }}</p>
+                                <p id="p_summer1">Summer 1: {{ course.summer_1 }}</p>
+                                <p id="p_summer2">Summer 2: {{ course.summer_2 }}</p>
+                                
+                                {% if course.prerequisites %}
+                                    <p>Prerequisites:
+                                        {% for pre in course.prerequisites %}
+                                            {{ pre.course_id }} - {{  pre.course_name }} - {{  pre.course_level }}{% if not forloop.last %}, {% endif %}
+                                        {% endfor %}
+                                    </p>
+                                {% else %}
+                                    <p>Prerequisites:</p>
+                                {% endif %}
+                                {% if  user.is_staff %}  
+                                <div class="card-buttons">
+                                    <a href="/updatecourse/{{ course.id }}">Update</a>
+                            
+                                    <button type="button" onclick='deleteModal("/deletecourse/{{ course.id }}/")'>Delete</button>
+                                </div>
+                                {% endif %}
+                        </div>
+                        {% endif %}
+                {% endif %}
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}

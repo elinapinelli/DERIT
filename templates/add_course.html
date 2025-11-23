@@ -1,0 +1,360 @@
+{% extends "base.html" %}
+
+{% block title %}
+    {% if course %}
+        Update Course
+    {% else %}
+        Add Course
+    {% endif %}
+{% endblock %}
+
+{% block header %}
+
+<link rel="stylesheet" href="/static/css/add_course.css">
+<script src="/static/javascript/add_course.js"></script>
+
+
+<script>
+    var uniqueCourses = "{{ unique_courses|safe }}";
+    var emphasis = "{{ emphasis|safe }}";
+    var unique_degrees="{{ unique_degrees|safe }}";
+    var course_emphasis_list="{{ course_emphasis_list|safe }}";
+
+    window.onload=function(){
+       
+        emphasisOfDegree(emphasis,unique_degrees,course_emphasis_list)
+    }
+</script>
+
+
+
+{% endblock %}
+
+{% block body %}
+<div class="form-container">
+    {% if course %}
+    <form method="POST" action="/updatecourse/{{ course.id }}/" enctype="multipart/form-data">
+    {% else %}
+    <form method="POST" enctype="multipart/form-data">
+    {% endif %}
+        {% csrf_token %}
+        <!-- if there is a course already everything will be ready to update the course -->
+         <!-- otherewise everything will be ready to add a course  -->
+        {% if course %}
+            <h2 class="form-title">Update Course</h2>
+        {% else %}
+            <h2 class="form-title">Add Course</h2>
+        {% endif %}
+        <div class="mb-3">
+            <label for="course_id" class="form-label">Course ID</label>
+            {% if course %}
+                <input type="text" class="form-control" id="course_id" name="course_id" placeholder="Enter course ID" value="{{ course.course_id }}" required>
+            {% else %}
+                <input type="text" class="form-control" id="course_id" name="course_id" placeholder="Enter course ID" required>
+            {% endif %}
+
+        </div>
+        <div class="mb-3">
+            <label for="course_name" class="form-label">Course Name</label>
+            {% if course %}
+            <input type="text" class="form-control" id="course_name" name="course_name" placeholder="Enter course name" value="{{ course.course_name }}" required>
+            {% else %}
+            <input type="text" class="form-control" id="course_name" name="course_name" placeholder="Enter course name" required>
+            {% endif %}
+        </div>
+        <div class="mb-3">
+            <label for="course_description" class="form-label">Course Description</label>
+            {% if course %}
+            <input type="text" class="form-control" id="course_description" name="course_description" placeholder="Enter course description"  value="{{ course.course_description }}" required>
+            {% else %}
+            <input type="text" class="form-control" id="course_description" name="course_description" placeholder="Enter course description" required>
+            {% endif %}
+        </div>
+        {% if user.is_authenticated and user.is_staff and not user.is_superuser %}
+            <div class="mb-3" id="degrees_div" hidden>
+        {% else %}  
+            <div class="mb-3" id="degrees_div">   
+        {% endif %} 
+            <div>
+                <label for="degree" class="form-label">Degree</label>
+            </div>
+            {% if course %}
+                <select name="degree" id="degree" required>
+                    <option value="" disabled selected hidden>Select Degree</option>
+                    {% for degree in unique_degrees %}
+                        <option value="{{ degree.degree }}" {% if degree.degree == course.degree %}selected{% endif %}>{{ degree.degree }}</option>
+                    {% endfor %}
+                </select>
+            {% else %}
+                {% if user.is_authenticated and user.is_staff and not user.is_superuser%}
+                    <select name="degree" id="degree" required>
+                        <option value="" disabled selected hidden>Select Degree</option>
+                        {% for degree in unique_degrees %}
+                            <option value="{{ degree.id }}" {% if degree.id == user.degree_id %}selected{% endif %}>{{ degree.degree }}</option>
+                        {% endfor %}
+                    </select>
+                {% else %}
+                    <select name="degree" id="degree" required>
+                        <option value="" disabled selected hidden>Select Degree</option>
+                        {% for degree in unique_degrees %}
+                            <option value="{{ degree.degree }}" >{{ degree.degree }}</option>
+                        {% endfor %}
+                    </select>
+                {% endif %}
+            {% endif %}
+            
+        </div>
+
+         <div class="mb-3">
+            <label for="course_credits" class="form-label">Course Credits</label>
+            {% if course %}
+            <input type="number" step="1" class="form-control" id="course_credits" name="course_credits" placeholder="Enter course credits" value="{{ course.course_credits }}" required>
+            {% else %}
+            <input type="number" step="1" class="form-control" id="course_credits" name="course_credits" placeholder="Enter course credits" required>
+            {% endif %}
+        </div>
+
+        <div class="mb-3">
+            <label for="course_level" class="form-label">Course Level</label>
+            {% if course %}
+            <input type="text" class="form-control" id="course_level" name="course_level" placeholder="Enter course level"  value="{{ course.course_level }}" required>
+            {% else %}
+            <input type="text" class="form-control" id="course_level" name="course_level" placeholder="Enter course level" required>
+            {% endif %}
+        </div>
+
+        <div class="mb-3">
+            <label for="course_path" class="form-label">Course Path</label>
+            {% if course %}
+            <!-- from javascript the emphasisOfDegree  -->
+                <select name="course_path" id="course_path" onchange="emphasisOfDegree(emphasis,unique_degrees,course_emphasis_list)" required>
+                    <option value="" disabled selected hidden>Please Select</option>
+                    {% for cp in course_path_list %}
+                        <option value="{{ cp }}" {% if cp == course.course_path %}selected{% endif %}>{{ cp }}</option>
+                    {% endfor %}
+                </select>
+            {% else %}
+            <!-- from javascript the emphasisOfDegree  -->
+                <select name="course_path" id="course_path" onchange="emphasisOfDegree(emphasis,unique_degrees,course_emphasis_list)" required>
+                <option value="" disabled selected hidden>Please Select</option>
+                {% for cp in course_path_list %}
+                    <option value="{{ cp }}" >{{ cp }}</option>
+                {% endfor %}
+            </select>
+            {% endif %}
+        </div>
+
+        <!-- DO NOT FORGET COURSE EMPHASIS !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!! -->
+         <div class="mb-3" id="emphasis_div">
+            
+        </div>
+
+        <div class="mb-3">
+            <div>
+                <label for="choose_or_not" class="form-label">Elective Course</label>
+            </div>
+            {% if course %}
+            <!-- <input type="text" class="form-control" id="category" name="category" placeholder="Enter your category" value="{{ product.category }}" required> -->
+                <select name="choose_or_not" id="choose_or_not" required>
+                    <option value="" disabled selected hidden>Please Select</option>
+                    {% for yes_no in yes_no_list %}
+                        <option value="{{ yes_no }}" {% if yes_no == course.choose_or_not %}selected{% endif %}>{{ yes_no }}</option>
+                    {% endfor %}
+                </select>
+            {% else %}
+            <!-- <input type="text" class="form-control" id="category" name="category" placeholder="Enter your category" required> -->
+             <!-- NEW -->
+            <select name="choose_or_not" id="choose_or_not" required>
+                <option value="" disabled selected hidden>Please Select</option>
+                {% for yes_no in yes_no_list %}
+                    <option value="{{ yes_no }}" >{{ yes_no }}</option>
+                {% endfor %}
+            </select>
+            {% endif %}
+            
+        </div>
+
+         <div class="mb-3">
+            <div>
+                <label for="fall_semester" class="form-label">Fall Semester</label>
+            </div>
+            {% if course %}
+            <!-- <input type="text" class="form-control" id="category" name="category" placeholder="Enter your category" value="{{ product.category }}" required> -->
+                <select name="fall_semester" id="fall_semester" required>
+                    <option value="" disabled selected hidden>Please Select</option>
+                    {% for yes_no in yes_no_list %}
+                        <option value="{{ yes_no }}" {% if yes_no == course.fall_semester %}selected{% endif %}>{{ yes_no }}</option>
+                    {% endfor %}
+                </select>
+            {% else %}
+            <!-- <input type="text" class="form-control" id="category" name="category" placeholder="Enter your category" required> -->
+             <!-- NEW -->
+            <select name="fall_semester" id="fall_semester" required>
+                <option value="" disabled selected hidden>Please Select</option>
+                {% for yes_no in yes_no_list %}
+                    <option value="{{ yes_no }}" >{{ yes_no }}</option>
+                {% endfor %}
+            </select>
+            {% endif %}
+            
+        </div>
+
+        <div class="mb-3">
+            <div>
+                <label for="spring_semester" class="form-label">Spring Semester</label>
+            </div>
+            {% if course %}
+            <!-- <input type="text" class="form-control" id="category" name="category" placeholder="Enter your category" value="{{ product.category }}" required> -->
+                <select name="spring_semester" id="spring_semester" required>
+                    <option value="" disabled selected hidden>Please Select</option>
+                    {% for yes_no in yes_no_list %}
+                        <option value="{{ yes_no }}" {% if yes_no == course.spring_semester %}selected{% endif %}>{{ yes_no }}</option>
+                    {% endfor %}
+                </select>
+            {% else %}
+            <!-- <input type="text" class="form-control" id="category" name="category" placeholder="Enter your category" required> -->
+             <!-- NEW -->
+            <select name="spring_semester" id="spring_semester" required>
+                <option value="" disabled selected hidden>Please Select</option>
+                {% for yes_no in yes_no_list %}
+                    <option value="{{ yes_no }}" >{{ yes_no }}</option>
+                {% endfor %}
+            </select>
+            {% endif %}
+            
+        </div>
+
+             <div class="mb-3">
+            <div>
+                <label for="summer_term" class="form-label">Summer Term</label>
+            </div>
+            {% if course %}
+            <!-- <input type="text" class="form-control" id="category" name="category" placeholder="Enter your category" value="{{ product.category }}" required> -->
+                <select name="summer_term" id="summer_term" required>
+                    <option value="" disabled selected hidden>Please Select</option>
+                    {% for yes_no in yes_no_list %}
+                        <option value="{{ yes_no }}" {% if yes_no == course.summer_term %}selected{% endif %}>{{ yes_no }}</option>
+                    {% endfor %}
+                </select>
+            {% else %}
+            <!-- <input type="text" class="form-control" id="category" name="category" placeholder="Enter your category" required> -->
+             <!-- NEW -->
+            <select name="summer_term" id="summer_term" required>
+                <option value="" disabled selected hidden>Please Select</option>
+                {% for yes_no in yes_no_list %}
+                    <option value="{{ yes_no }}" >{{ yes_no }}</option>
+                {% endfor %}
+            </select>
+            {% endif %}
+            
+        </div>
+
+                   <div class="mb-3">
+            <div>
+                <label for="summer_1" class="form-label">Summer 1</label>
+            </div>
+            {% if course %}
+            <!-- <input type="text" class="form-control" id="category" name="category" placeholder="Enter your category" value="{{ product.category }}" required> -->
+                <select name="summer_1" id="summer_1" required>
+                    <option value="" disabled selected hidden>Please Select</option>
+                    {% for yes_no in yes_no_list %}
+                        <option value="{{ yes_no }}" {% if yes_no == course.summer_1 %}selected{% endif %}>{{ yes_no }}</option>
+                    {% endfor %}
+                </select>
+            {% else %}
+            <!-- <input type="text" class="form-control" id="category" name="category" placeholder="Enter your category" required> -->
+             <!-- NEW -->
+            <select name="summer_1" id="summer_1" required>
+                <option value="" disabled selected hidden>Please Select</option>
+                {% for yes_no in yes_no_list %}
+                    <option value="{{ yes_no }}" >{{ yes_no }}</option>
+                {% endfor %}
+            </select>
+            {% endif %}
+            
+        </div>
+   
+
+        <div class="mb-3">
+            <div>
+                <label for="summer_2" class="form-label">Summer 2</label>
+            </div>
+            {% if course %}
+            <!-- <input type="text" class="form-control" id="category" name="category" placeholder="Enter your category" value="{{ product.category }}" required> -->
+                <select name="summer_2" id="summer_2" required>
+                    <option value="" disabled selected hidden>Please Select</option>
+                    {% for yes_no in yes_no_list %}
+                        <option value="{{ yes_no }}" {% if yes_no == course.summer_2 %}selected{% endif %}>{{ yes_no }}</option>
+                    {% endfor %}
+                </select>
+            {% else %}
+            <!-- <input type="text" class="form-control" id="category" name="category" placeholder="Enter your category" required> -->
+             <!-- NEW -->
+            <select name="summer_2" id="summer_2" required>
+                <option value="" disabled selected hidden>Please Select</option>
+                {% for yes_no in yes_no_list %}
+                    <option value="{{ yes_no }}" >{{ yes_no }}</option>
+                {% endfor %}
+            </select>
+            {% endif %}
+            
+        </div>
+
+        <div class="mb-3">
+            <div>
+                <label for="prerequisites" class="form-label">Prerequisites</label>
+            </div>
+            <!-- new div to put the new button the javascript -->
+            <div id="dropdown-container"> 
+                {% if course %}
+                    {% if prerequisites %}
+                        {% for pre in prerequisites %}
+                        <!-- i enter in all prereq of the course  -->
+
+                            <select name="prerequisites" id="prerequisites" required>
+                                <option value="" disabled selected hidden>Please Select</option>
+                                <option value="None">None</option>
+                                {% for prereq in unique_courses %}
+                                <!-- DO NOT FORGET THIS FOR PREREQ!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!! -->
+                                    <option value="{{ prereq }}" {% if prereq == pre %}selected{% endif %}>{{ prereq }}</option>
+                                {% endfor %}
+                            </select>
+                            <button id="add_pre" type="button" onclick="addDropdown(uniqueCourses)">Add Prerequisite</button>
+                        {% endfor %}
+                        <!-- if there is no prereqs  -->
+                    {% else %}
+                        <select name="prerequisites" id="prerequisites" required>
+                            <option value="" disabled selected hidden>Please Select</option>
+                            <option value="None">None</option>
+                            {% for prereq in unique_courses %}
+                                <option value="{{ prereq }}" >{{ prereq }}</option>
+                            {% endfor %}
+                        </select>
+                        <button id="add_pre" type="button" onclick="addDropdown(uniqueCourses)">Add Prerequisite</button>
+                    {% endif %}
+                {% else %}
+                <!-- <input type="text" class="form-control" id="category" name="category" placeholder="Enter your category" required> -->
+                
+                <select name="prerequisites" id="prerequisites" required>
+                    <option value="" disabled selected hidden>Please Select</option>
+                    <option value="None">None</option>
+                    {% for prereq in unique_courses %}
+                        <option value="{{ prereq }}" >{{ prereq }}</option>
+                    {% endfor %}
+                </select>
+                <button id="add_pre" type="button" onclick="addDropdown(uniqueCourses)">Add Prerequisite</button>
+                {% endif %}
+            </div>
+        </div>
+
+
+        
+        {% if course %}
+        <button type="submit" class="btn btn-primary btn-submit">Update</button>
+        {% else %}
+        <button type="submit" class="btn btn-primary btn-submit">Sumbit</button>
+        {% endif %}
+    </form>
+</div>
+
+{% endblock %}

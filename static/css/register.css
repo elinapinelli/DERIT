@@ -1,0 +1,103 @@
+/* Content below the navbar */
+.main-content {
+    margin-top: 60px; /* Ensure content doesn't go under the navbar */
+}
+
+/* Form Container */
+.form-container {
+    width: 100%;
+    max-width: 400px;
+    margin: 50px auto;
+    background-color: white;
+    padding: 20px;
+    border-radius: 10px;
+    box-shadow: 0px 4px 8px rgba(0, 0, 0, 0.1);
+}
+
+/* Form Title */
+.form-title {
+    text-align: center;
+    font-size: 22px;
+    color: #1f4e8e;
+    margin-bottom: 15px;
+}
+
+/* Input Fields */
+.form-control {
+    border: 1px solid #ccc;
+    border-radius: 5px;
+    padding: 8px;
+    font-size: 14px;
+}
+
+.form-control:focus {
+    box-shadow: 0px 0px 5px 2px #2f5fa2; /* Glow effect */
+    outline: none;
+}
+
+/* Labels */
+.form-label {
+    font-size: 14px;
+    font-weight: bold;
+    color: #1f4e8e;
+}
+
+/* Submit Button */
+.btn-submit {
+    background-color: #1f4e8e;
+    color: white;
+    width: 100%;
+    padding: 10px;
+    border: none;
+    border-radius: 5px;
+    font-size: 14px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: background-color 0.3s ease;
+}
+
+.btn-submit:hover {
+    background-color: #2f5fa2;
+}
+
+/* Link Below the Button */
+.register-link {
+    text-align: center;
+    margin-top: 15px;
+    font-size: 14px;
+}
+
+.register-link a {
+    color: #1f4e8e;
+    text-decoration: none;
+    font-weight: bold;
+}
+
+.register-link a:hover {
+    text-decoration: underline;
+}
+
+.product-image {
+    max-width: 100%; /* Ensures it does not overflow its container */
+    height: auto;    /* Maintains aspect ratio */
+    max-height: 200px; /* Adjust this value to your preference */
+    display: block;  /* Ensures the image is displayed as a block element */
+    margin: 10px auto; /* Centers the image and adds spacing */
+}
+
+.reg_p{
+    color: red;
+}
+
+select {
+  width: 100%;
+  padding: 10px 12px;
+  border: 2px solid #0047b3;
+  border-radius: 6px;
+  font-size: 1rem;
+  background-color: #fff;
+  color: black; /* changed from blue to black */
+  /* appearance: none; */
+  cursor: pointer;
+  /* margin-bottom: 10px; */
+}

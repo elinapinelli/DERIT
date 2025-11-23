@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+
+{% block title %}Login{% endblock %}
+
+{% block header %}
+<link rel="stylesheet" href="/static/css/login.css">
+
+
+
+
+
+{% endblock %}
+
+
+{% block body %}
+<div>
+<form method="POST" class="login-form">
+    {% csrf_token %}
+    <div class="mb-3">
+        <label for="username" class="form-label">Username</label>
+        <input type="text" class="form-control" id="username" name="username" required placeholder="Enter your username">
+    </div>
+    <div class="mb-3">
+        <label for="password" class="form-label">Password</label>
+        <input type="password" class="form-control" id="password" name="password" required placeholder="Enter your password">
+    </div>
+    <button type="submit" class="btn btn-primary w-100">Login</button>
+    <p class="register-link text-center mt-3">Don't have an account? <a href="/accounts/register">Register here</a>.</p>
+</form>
+
+</div>
+
+{% endblock %}

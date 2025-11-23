@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+
+
+
+{% block title %}
+    {% if degree %}
+        Update Degree
+    {% else %}
+        Add Degree
+    {% endif %}
+{% endblock %}
+
+{% block header %}
+<link rel="stylesheet" href="/static/css/add_course.css">
+
+{% endblock %}
+
+{% block body %}
+<div class="form-container">
+    {% if degree %}
+    <form method="POST" action="/updatedegree/{{ degree.id }}/" enctype="multipart/form-data">
+    {% else %}
+    <form method="POST" enctype="multipart/form-data">
+    {% endif %}
+        {% csrf_token %}
+        <!-- if there is a product already everything will be ready to update the product -->
+         <!-- otherewise everything will be ready to add a product  -->
+        {% if degree %}
+            <h2 class="form-title">Update Degree</h2>
+        {% else %}
+            <h2 class="form-title">Add Degree</h2>
+        {% endif %}
+        <div class="mb-3">
+            <label for="title" class="form-label">Degree Name</label>
+            {% if degree %}
+                <input type="text" class="form-control" id="degree" name="degree" placeholder="Enter your degree name" value="{{ degree.degree }}" required>
+            {% else %}
+                <input type="text" class="form-control" id="degree" name="degree" placeholder="Enter your degree name" required>
+            {% endif %}
+
+        </div>
+      
+        <div class="mb-3">
+            <label for="description" class="form-label">Description</label>
+            {% if degree %}
+            <textarea  type="text" class="form-control" id="degree_description" name="degree_description" placeholder="Enter your description" style="resize: none;" rows="15" cols="30" required>{{ degree.degree_description }}</textarea>
+            {% else %}
+            <textarea type="text" class="form-control" id="degree_description" name="degree_description" placeholder="Enter your description" style="resize: none;" rows="15" cols="30" required></textarea>
+            {% endif %}
+        </div>
+        
+    
+      
+        {% if degree %}
+        <button type="submit" class="btn btn-primary btn-submit">Update</button>
+        {% else %}
+        <button type="submit" class="btn btn-primary btn-submit">Sumbit</button>
+        {% endif %}
+    </form>
+</div>
+
+{% endblock %}

@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Home{% endblock %}
+
+{% block header %}
+<link rel="stylesheet" href="{% static 'css/home.css' %}">
+{% endblock %}
+
+{% block body %}
+<div class="hero">
+    <div class="hero-content">
+        <h1>Welcome to Course Planner</h1>
+        <p>Plan your degrees, emphases, and courses with ease.</p>
+        <!-- <a href="/register/" class="btn-primary">Get Started</a> -->
+    </div>
+</div>
+
+<div class="intro-section">
+    <div class="text-container">
+        <h2>Organize Your Academic Path</h2>
+        <p>
+            Keep track of your courses, emphases, and degree progress in one
+            place. Our platform makes it easy to visualize your academic journey.
+        </p>
+    </div>
+    <div class="image-container">
+        <img src="{% static 'photo/ACG_Logo.jpg' %}" alt="ACG Logo">
+    </div>
+</div>
+{% endblock %}

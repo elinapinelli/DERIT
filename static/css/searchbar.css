@@ -1,0 +1,93 @@
+.x_button{
+    
+    border: 1px solid white;
+    display: flex;
+    background: gray;
+    color: white;
+    cursor: pointer;
+    font-size: 16px;
+    border-radius: 50%; /* Fully rounded button */
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 1px 2px lightgray;
+    width: 32px;
+    height: 32px;
+    
+    
+}
+
+.x_button:hover{
+    
+    background-color: rgb(61, 61, 61);
+    transform: scale(1.05);
+    
+}
+
+
+
+.input_text{
+    border: 1px solid #ccc;
+    border-radius: 20px;
+    padding: 8px;
+    box-shadow: 0 2px 4px lightgray;
+    /* width: 30%; */
+    min-width: 120px;
+}
+
+
+.input_text input{
+    flex: 1;
+    border: none;
+    outline: none;
+    border-radius: 20px;
+    padding: 10px;    
+    width: 100%;
+    margin-top: 5px;
+    
+}
+.input_text input:hover{
+    transform: scale(1.01);
+}
+
+.search_bar{
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    border: 1px solid #ccc;
+    border-radius: 20px;
+    padding: 8px;
+    box-shadow: 0 2px 4px lightgray;
+    width: 600px;
+    
+}
+
+.input_text{
+    border: none;
+    box-shadow: none;
+    flex: 1;
+    margin-top: 0px;
+    padding: 0px;
+    margin-right: 7px;
+}
+
+.input_text input{
+    margin-top: 0px;
+    width: 80%;
+   
+}
+
+@media (max-width: 700px) {
+  .search_bar {
+    width: 90%;  /* or 100% minus some padding/margin */
+  }
+}
+
+.search_bar_div {
+    display: flex;
+    justify-content: center; /* centers .search_bar horizontally */
+    width: 100%;
+    margin-bottom: 15px;
+}
+

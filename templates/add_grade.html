@@ -1,0 +1,189 @@
+{% extends "base.html" %}
+
+
+
+{% block title %}
+    Add Grade
+{% endblock %}
+
+{% block header %}
+    <link rel="stylesheet" href="/static/css/add_grade.css">
+    <script>
+        var student_courses_json='{{ student_courses_json|safe }}';
+        var degrees_json='{{ degrees_json|safe }}';
+
+        function add_grade(){
+            let filter_div=document.createElement("div")
+            filter_div.className="filters"
+            let degree_select=document.createElement("select")
+            degree_select.className="degree_select"
+            let op1=document.createElement("option")
+            op1.value=""
+            op1.disabled=true
+            op1.selected=true
+            op1.hidden=true
+            op1.innerText="Select Degree"
+            degree_select.appendChild(op1)
+            Object.values(degrees_json).forEach((degree_json)=>{
+                let op=document.createElement("option")
+                op.value=degree_json.id
+                op.innerText=degree_json.degree
+                degree_select.appendChild(op)
+            })
+            let student_div=document.createElement("div")
+            student_div.className="student_div"
+            let student_search=document.createElement("input")
+            student_search.type="text"
+            student_search.placeholder="Search student..."
+            student_search.hidden=true
+            let student_select=document.createElement("select")
+            student_select.hidden=true
+            student_select.size="5"
+            student_search.addEventListener("input",()=>{
+                let to_search=student_search.value.toLowerCase()
+                Object.values(degrees_json[degree_select.value]["students"]).forEach((student_json)=>{
+                    if(JSON.stringify(student_json).toLowerCase().includes(to_search)){
+                        student_json.option.hidden=false
+                    }else{
+                        student_json.option.hidden=true
+                    }
+                })
+            })
+
+            let course_div=document.createElement("div")
+            course_div.className="course_div"
+            let course_search=document.createElement("input")
+            course_search.type="text"
+            course_search.placeholder="Search course..."
+            course_search.hidden=true
+            let course_select=document.createElement("select")
+            course_select.hidden=true
+            course_select.size="5"
+            course_search.addEventListener("input",()=>{
+                let to_search=course_search.value.toLowerCase()
+                Object.values(student_courses_json[student_select.value]).forEach((course_json)=>{
+                    if(JSON.stringify(course_json).toLowerCase().includes(to_search)){
+                        course_json.option.hidden=false
+                    }else{
+                        course_json.option.hidden=true
+                    }
+                })
+            })
+            function create_grade_div(){
+                let grade_div=document.createElement("div")
+                grade_div.className="grade_div"
+                grade_div.id="grade_div"
+                grade_div.innerHTML=`<form id="gradeForm" method="POST" action="/addgrade/">
+                                        {% csrf_token %}
+                                        <input type="hidden" name="id" value="${ course_select.value }">
+                                        <select name="grade" id="grade" required>
+                                            <option value="" disabled selected hidden>Select Grade</option>
+                                            <option value="A">A (70-100)</option>
+                                            <option value="A-">A- (65-69)</option>
+                                            <option value="B+">B+ (60-64)</option>
+                                            <option value="B">B (50-59)</option>
+                                            <option value="C+">C+ (45-49)</option>
+                                            <option value="C">C (40-44)</option>
+                                            <option value="F">F (0-39)</option>
+                                        </select>
+                                        <div>
+                                            <button type="submit" class="submit-btn">Submit Grade</button>
+                                        </div>
+                                    </form>`
+                return grade_div
+            }
+            
+            degree_select.onchange=()=>{
+                student_select.innerHTML=""
+                let op2=document.createElement("option")
+                op2.value=""
+                op2.disabled=true
+                op2.selected=true
+                op2.hidden=true
+                op2.innerText="Select Student"
+                student_select.appendChild(op2)
+                Object.values(degrees_json[degree_select.value]["students"]).forEach((student_json)=>{
+                    // console.log(student_json.first_name,student_json.last_name)
+                    let op=document.createElement("option")
+                    op.value=student_json.id
+                    op.innerText=student_json.id+". "+student_json.first_name+" "+student_json.last_name
+                    student_select.appendChild(op)
+                    student_json.option=op
+                })
+                student_select.onchange=()=>{
+                    course_select.innerHTML=""
+                    Object.values(student_courses_json[student_select.value]).forEach((course_json)=>{
+                        let op=document.createElement("option")
+                        op.value=course_json.id
+                        op.innerText=course_json.course_id+", "+course_json.course_name
+                        course_select.appendChild(op)
+                        course_json.option=op
+                    })
+                    course_search.hidden=false
+                    course_select.hidden=false
+                    course_search.value=""
+                    const grade_div = document.getElementById("grade_div")
+                    if (grade_div) {        // Check if it exists
+                        grade_div.remove();  // Remove it from the DOM
+                    }
+                    course_select.onchange=()=>{
+                        const grade_div = document.getElementById("grade_div")
+                        if (grade_div) {        // Check if it exists
+                            grade_div.remove();  // Remove it from the DOM
+                        }
+                        filter_div.appendChild(create_grade_div())
+                    }
+                    
+                }
+                student_search.hidden=false
+                student_select.hidden=false
+                course_search.hidden=true
+                course_select.hidden=true
+                student_search.value=""
+                const grade_div = document.getElementById("grade_div")
+                if (grade_div) {        // Check if it exists
+                    grade_div.remove();  // Remove it from the DOM
+                }
+            }
+            filter_div.appendChild(degree_select)
+            student_div.appendChild(student_search)
+            student_div.appendChild(student_select)
+            filter_div.appendChild(student_div)
+            course_div.appendChild(course_search)
+            course_div.appendChild(course_select)
+            filter_div.appendChild(course_div)
+           
+            let message=document.getElementsByClassName("alert")[0]
+            if(message){
+                document.body.insertBefore(
+                    filter_div,
+                    document.body.children[2]
+                )
+            }else{
+                document.body.insertBefore(
+                    filter_div,
+                    document.body.children[1]
+                )
+            }
+            
+        }
+
+        window.onload=function(){
+            if(typeof student_courses_json ==="string"){
+                student_courses_json=JSON.parse(student_courses_json)
+                console.log("student_courses_json:",student_courses_json)
+            }
+            if(typeof degrees_json ==="string"){
+                degrees_json=JSON.parse(degrees_json)
+                console.log("degrees_json:",degrees_json)
+            }
+            add_grade()
+        }
+    </script>
+
+{% endblock %}
+
+{% block body %}
+
+
+{% endblock %}

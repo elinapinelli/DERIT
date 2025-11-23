@@ -1,0 +1,56 @@
+.student_div{
+    display: flex;
+    flex-direction: column;
+    width:300px;
+    margin-top: 10px;
+    margin-left: 40%;
+}
+.course_div{
+    display: flex;
+    flex-direction: column;
+    width:500px;
+    margin-top: 10px;
+    margin-left: 34%;
+}
+.degree_select{
+    margin-left: 42%;
+}
+.grade_div{
+    margin-left: 45%;
+    margin-top: 10px;
+}
+.filters{
+    margin-top: 10px;
+    
+    
+}
+.filters select {
+    
+    padding: 10px 6px;
+    border: 2px solid #0047b3;
+    border-radius: 6px;
+    font-size: 1rem;
+    background-color: #fff;
+    color: black; /* changed from blue to black */
+    /* appearance: none; */
+    cursor: pointer;
+    
+}
+.filters input{
+    border: 2px solid #0047b3;
+    border-radius: 4px;
+    margin-bottom: 4px;
+}
+.submit-btn{
+    background-color:#1f4e8e;
+    color: white;
+    border-radius: 5px;
+    border: none;
+    padding: 10px;
+    font-weight: bold;
+    margin-top: 10px;
+}
+.submit-btn:hover{
+    background-color:lightblue;
+    color: #1f4e8e;
+}

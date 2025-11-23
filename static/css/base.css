@@ -1,0 +1,121 @@
+/* Set global font */
+html {
+  font-family: "Roboto", -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+}
+
+/* Make sure form controls inherit the font */
+button, input, select, textarea {
+  font: inherit;
+}
+
+/* General Body Styling */
+body {
+    background-color: #f8faff; /* Soft Pastel Pink */
+    /* font-family: Arial, sans-serif; */
+    color: #000000; /* Neutral text color for readability */
+    margin: 0;
+    padding: 0;
+    width: 100%; /* Ensure the body takes up full width */
+    min-height: 100vh; /* Prevent shrinking of body height */
+    box-sizing: border-box; /* Ensures padding and borders are included in element's width/height */
+    height: 100%;             /* make the page take the full viewport height */
+        margin: 0;                /* remove default spacing */
+        display: flex;            /* make body a flex container */
+        flex-direction: column; 
+}
+
+/* Navbar Styles */
+.navbar {
+    background-color: #ffffff; /* White background for a clean, minimal look */
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1); /* Subtle shadow for depth */
+    width: 100%; /* Ensure navbar spans the full width */
+   
+}
+
+.navbar-brand {
+    color: #1f4e8e;
+    font-weight: bold;
+}
+
+.navbar-light .navbar-brand {
+    color: #1f4e8e;
+    font-weight: bold;
+    font-size: 1.6rem;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+.navbar-light .navbar-brand:hover {
+    color: #14306b; /* Slightly darker on hover */
+}
+
+/* Navbar links */
+.navbar-nav .nav-link {
+    color: #333333; /* Dark grey for readability */
+    font-size: 1.1rem;
+    padding: 10px 15px;
+    transition: color 0.3s ease, background-color 0.3s ease;
+}
+
+.navbar-nav .nav-link:hover {
+    color: #ffffff; /* White text on hover */
+    background-color: #1f4e8e; /* Accent color background on hover */
+    border-radius: 5px; /* Rounded corners for hover effect */
+}
+
+/* Active link styling */
+.navbar-nav .nav-link.active {
+    color: #ffffff;
+    background-color: #1f4e8e;
+    font-weight: bold;
+}
+
+/* Navbar toggle button */
+.navbar-toggler {
+    border-color: #1f4e8e;
+}
+
+.navbar-toggler-icon {
+    background-color: #1f4e8e;
+}
+
+/* Profile and logout links in navbar */
+.navbar-text a {
+    color: #333333;
+    font-size: 1.1rem;
+    margin-right: 20px;
+    transition: color 0.3s ease;
+}
+
+.navbar-text a:hover {
+    color: #1f4e8e;
+}
+
+/* Search bar in navbar */
+.navbar .form-control {
+    border-radius: 20px;
+    border: 1px solid #1f4e8e;
+    box-shadow: none;
+   
+}
+
+.navbar .form-control:focus {
+    border-color: #1f4e8e;
+    box-shadow: 0 0 0 0.2rem rgba(31, 78, 142, 0.25); /* Subtle focus effect */
+}
+
+.navbar .btn {
+    background-color: #1f4e8e;
+    color: white;
+    border-radius: 20px;
+    padding: 8px 20px;
+    transition: background-color 0.3s ease;
+    /* width: 150px;
+    height:50px; */
+}
+
+.navbar .btn:hover {
+    background-color: #446aac;
+}
+
+
